@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ConnectWorld | Social Community</title>
+<style>
+:root{--blue:#2563eb;--bg:#f3f6fb;--text:#172033;--muted:#667085;--card:#fff;--line:#e7ebf2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--text)}
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line);padding:12px 4%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:22px;font-weight:800;color:var(--blue)}.brand span{color:#172033}
+.search{max-width:360px;flex:1}input,textarea{font:inherit} .search input{width:100%;border:0;background:#f1f4f9;padding:11px 15px;border-radius:22px;outline:none}
+.header-actions{display:flex;gap:8px}.header-actions button,.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+.header-actions .light{background:#eef3ff;color:var(--blue)}
+.layout{max-width:1120px;margin:22px auto;padding:0 16px;display:grid;grid-template-columns:220px minmax(0,620px) 220px;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:16px;margin-bottom:15px;box-shadow:0 2px 8px #17203308}
+nav a{display:block;padding:12px;border-radius:10px;color:#344054;text-decoration:none;font-weight:700}nav a.active,nav a:hover{background:#eaf0ff;color:var(--blue)}
+.profile-mini{display:flex;align-items:center;gap:10px}.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#60a5fa,#7c3aed);display:grid;place-items:center;color:white;font-weight:800;flex-shrink:0}
+h3{margin:0 0 12px;font-size:16px}.muted{color:var(--muted);font-size:13px}.composer textarea{width:100%;resize:vertical;min-height:78px;border:1px solid var(--line);border-radius:11px;padding:12px;outline-color:var(--blue)}
+.composer-row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.post-head{display:flex;align-items:center;gap:10px}.post-head .muted{margin-top:4px}.post-text{line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.post-image{width:100%;max-height:420px;object-fit:cover;border-radius:12px;margin-top:10px}
+.post-actions{display:flex;gap:10px;border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.post-actions button{flex:1;background:#f5f7fb;color:#475467;border:0;border-radius:9px;padding:10px;cursor:pointer;font-weight:700}
+.post-actions button.liked{color:#e11d48;background:#fff0f3}
+.comment-box{display:flex;gap:7px;margin-top:10px}.comment-box input{min-width:0;flex:1;border:1px solid var(--line);border-radius:20px;padding:9px 12px;outline-color:var(--blue)}
+.comment{font-size:13px;background:#f5f7fb;border-radius:10px;padding:8px 10px;margin-top:7px}
+.story-row{display:flex;gap:12px;overflow:auto}.story{text-align:center;min-width:65px;font-size:12px}.story .avatar{margin:0 auto 6px;border:3px solid #8b5cf6}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+.empty{text-align:center;padding:28px;color:var(--muted)}
+@media(max-width:850px){.layout{grid-template-columns:190px minmax(0,1fr)}.right{display:none}}
+@media(max-width:600px){header{padding:10px 12px}.brand{font-size:18px}.search{display:none}.header-actions button{padding:9px}.layout{display:block;margin:12px auto}.left{display:none}.card{padding:13px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">🌍 Connect<span>World</span></div>
+  <div class="search"><input id="search" placeholder="Search posts..." oninput="renderPosts()"></div>
+  <div class="header-actions"><button class="light" onclick="showAbout()">About</button><button onclick="focusComposer()">＋ Create</button></div>
+</header>
+<div class="layout">
+  <aside class="left">
+    <div class="card">
+      <div class="profile-mini"><div class="avatar">CW</div><div><b>Welcome!</b><div class="muted">Community member</div></div></div>
+    </div>
+    <div class="card">
+      <nav>
+        <a class="active" href="#" onclick="setFilter('all');return false">🏠 Home Feed</a>
+        <a href="#" onclick="setFilter('mine');return false">👤 My Posts</a>
+        <a href="#" onclick="focusComposer();return false">✍️ Create Post</a>
+      </nav>
+    </div>
+  </aside>
+  <main>
+    <section class="card">
+      <h3>🌐 Welcome to ConnectWorld</h3>
+      <div class="story-row">
+        <div class="story"><div class="avatar">CW</div>Community</div>
+        <div class="story"><div class="avatar">😊</div>Be kind</div>
+        <div class="story"><div class="avatar">🌱</div>Share ideas</div>
+        <div class="story"><div class="avatar">🤝</div>Connect</div>
+      </div>
+    </section>
+    <section class="card composer" id="composer">
+      <h3>What's on your mind?</h3>
+      <textarea id="postText" placeholder="Share something with the world..."></textarea>
+      <div class="composer-row">
+        <label class="muted">📷 Add a photo <input id="photoInput" type="file" accept="image/*" style="max-width:155px"></label>
+        <button class="btn" onclick="publishPost()">Publish Post</button>
+      </div>
+      <div class="muted" style="margin-top:8px">Demo: posts are saved only in this browser on this device.</div>
+    </section>
+    <div id="feed"></div>
+  </main>
+  <aside class="right">
+    <section class="card"><h3>✨ Community Guidelines</h3><p class="muted">Be respectful. Share helpful ideas. Protect your personal information. Do not post harmful or private content.</p></section>
+    <section class="card"><h3>🌍 About ConnectWorld</h3><p class="muted">A place to share thoughts, meet ideas and build a positive community.</p></section>
+  </aside>
+</div>
+<footer>© 2026 ConnectWorld · One World, One Community</footer>
+<script>
+const STORAGE_KEY='connectworld_demo_posts_v1';
+let filter='all', pendingImage='';
+let posts=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');
+if(!posts.length){posts=[{id:1,name:'ConnectWorld Team',text:'Welcome to ConnectWorld! 🌍 Share your ideas and connect with the community.',time:new Date().toISOString(),likes:0,liked:false,comments:[],image:''}];save();}
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(posts));}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function timeLabel(t){return new Date(t).toLocaleString();}
+function publishPost(){
+ const input=document.getElementById('postText'), text=input.value.trim();
+ if(!text&&!pendingImage){alert('Write a message or choose a photo first.');return;}
+ posts.unshift({id:Date.now(),name:'You',text,time:new Date().toISOString(),likes:0,liked:false,comments:[],image:pendingImage});
+ input.value='';pendingImage='';document.getElementById('photoInput').value='';save();renderPosts();
+}
+document.getElementById('photoInput').addEventListener('change',e=>{
+ const file=e.target.files[0];if(!file)return;
+ if(file.size>2*1024*1024){alert('Please choose an image smaller than 2 MB.');e.target.value='';return;}
+ const reader=new FileReader();reader.onload=()=>{pendingImage=reader.result;alert('Photo selected. Press Publish Post to share it.');};reader.readAsDataURL(file);
+});
+function toggleLike(id){const p=posts.find(x=>x.id===id);if(!p)return;p.liked=!p.liked;p.likes+=p.liked?1:-1;save();renderPosts();}
+function addComment(id){const el=document.getElementById('comment-'+id),v=el.value.trim();if(!v)return;const p=posts.find(x=>x.id===id);p.comments.push({name:'You',text:v});save();renderPosts();}
+function renderPosts(){
+ const q=(document.getElementById('search').value||'').toLowerCase();
+ const shown=posts.filter(p=>(filter==='all'||p.name==='You')&&((p.text||'').toLowerCase().includes(q)||p.name.toLowerCase().includes(q)));
+ const feed=document.getElementById('feed');
+ if(!shown.length){feed.innerHTML='<div class="card empty">No posts found. Be the first to share something!</div>';return;}
+ feed.innerHTML=shown.map(p=>`<article class="card">
+ <div class="post-head"><div class="avatar">${p.name==='You'?'YOU':'CW'}</div><div><b>${escapeHTML(p.name)}</b><div class="muted">${timeLabel(p.time)}</div></div></div>
+ ${p.text?`<p class="post-text">${escapeHTML(p.text)}</p>`:''}
+ ${p.image?`<img class="post-image" src="${p.image}" alt="Post image">`:''}
+ <div class="muted">${p.likes} likes · ${p.comments.length} comments</div>
+ <div class="post-actions"><button class="${p.liked?'liked':''}" onclick="toggleLike(${p.id})">${p.liked?'❤️ Liked':'♡ Like'}</button><button onclick="document.getElementById('comment-'+${p.id}).focus()">💬 Comment</button></div>
+ <div>${p.comments.map(c=>`<div class="comment"><b>${escapeHTML(c.name)}:</b> ${escapeHTML(c.text)}</div>`).join('')}</div>
+ <div class="comment-box"><input id="comment-${p.id}" placeholder="Write a comment..." onkeydown="if(event.key==='Enter')addComment(${p.id})"><button class="btn" onclick="addComment(${p.id})">Send</button></div>
+ </article>`).join('');
+}
+function setFilter(f){filter=f;renderPosts();}
+function focusComposer(){document.getElementById('composer').scrollIntoView({behavior:'smooth'});document.getElementById('postText').focus();}
+function showAbout(){alert('ConnectWorld is a front-end demo. To become a real social network for multiple people, it needs a secure backend, user accounts, database rules and hosted image storage.');}
+renderPosts();
+</script>
+</body>
+</html>
